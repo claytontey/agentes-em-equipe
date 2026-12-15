@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentes de IA trabalhando em equipe</title>
+<meta name="claude:search" content="Página animada de boas-vindas que apresenta agentes de inteligência artificial a iniciantes: cada agente aparece como um neurônio numa rede viva, agrupado em equipes ao redor de um coordenador. O visitante toca nos neurônios ou digita um nome para ler, em linguagem simples, o que cada agente faz e por que trabalhar em equipe ajuda. Visual escuro e futurista, com pulsos de luz percorrendo as conexões.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#05070c;--ink:#e8eef7;--dim:#8a97ab;--line:#1c2535;--acc:#5ef2d6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Space Grotesk",system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+header{position:fixed;top:0;left:0;right:0;padding:22px clamp(16px,4vw,40px);display:flex;justify-content:space-between;align-items:flex-start;gap:16px;pointer-events:none}
+header>div{max-width:640px}
+h1{font-size:clamp(28px,4.2vw,48px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em}
+header p{margin:8px 0 0;color:var(--dim);font-size:16px}
+header button{pointer-events:auto;flex:none}
+#card{position:fixed;right:clamp(16px,3vw,40px);top:clamp(120px,20vh,170px);max-height:calc(100vh - var(--fh,150px) - 180px);overflow:auto;width:min(340px,calc(100vw - 32px));background:rgba(10,14,22,.86);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;padding:18px 20px;opacity:0;transition:opacity .35s;pointer-events:none}
+#card.on{opacity:1;pointer-events:auto}
+#card h2{margin:0 0 2px;font-size:24px;line-height:1.1}
+#card .role{color:var(--dim);font-size:14px;margin:0 0 12px}
+#card p{margin:0 0 10px;font-size:15px}
+#card .why{border-left:2px solid var(--c,#5ef2d6);padding-left:10px;color:var(--ink)}
+#card .why b{display:block;font-size:14px;color:var(--c,#5ef2d6);font-weight:500}
+#card .st{display:flex;align-items:flex-start;gap:8px;font-size:14px;color:var(--dim)}
+#card .st i{flex:none;margin-top:6px;width:9px;height:9px;border-radius:50%;background:var(--c,#5ef2d6);box-shadow:0 0 10px var(--c,#5ef2d6)}
+#card .st:empty{display:none}
+#card button{margin-top:12px}
+footer{position:fixed;left:0;right:0;bottom:0;padding:10px clamp(12px,4vw,40px) max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+footer>*{pointer-events:auto}
+form{display:flex;gap:8px;width:min(640px,100%);background:rgba(10,14,22,.8);border:1px solid var(--line);border-radius:999px;padding:6px;backdrop-filter:blur(10px)}
+input{flex:1;background:none;border:0;color:var(--ink);font:16px "Space Grotesk",sans-serif;padding:0 14px;outline:none}
+button{font:500 15px "Space Grotesk",sans-serif;color:var(--bg);background:var(--acc);border:0;border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer}
+button.ghost{background:rgba(10,14,22,.6);color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#mic{width:44px;padding:0;display:none;place-items:center}
+#mic.show{display:grid}
+#mic.live{background:#ff6b6b;box-shadow:0 0 0 6px rgba(255,107,107,.25)}
+#mic svg{width:20px;height:20px}
+#say{min-height:1.5em;color:var(--dim);font-size:15px;text-align:center;max-width:640px}
+#say b{color:var(--ink);font-weight:500}
+#hint{font-size:13px;color:#6b788c;text-align:center;max-width:720px}
+@media(max-width:760px){#card{top:auto;bottom:calc(var(--fh,120px) + 4px);left:12px;right:12px;width:auto;max-height:42vh;padding:14px 16px}#card h2{font-size:20px}#card button{margin-top:6px}header{padding-top:14px}header p{font-size:14px}#hint{display:none}}
+@media(max-width:520px){header{flex-direction:column;gap:8px}}
+@media(max-height:620px){#hint{display:none}header p{display:none}}
+@media(max-height:500px){header{padding-top:10px}h1{font-size:24px}#say{font-size:13px;min-height:0}footer{gap:4px;padding-bottom:8px}#card{top:56px;width:min(280px,42vw);padding:12px 14px;max-height:calc(100vh - var(--fh,90px) - 66px)}#card h2{font-size:19px}#card p{font-size:14px}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Rede de neurônios: cada neurônio é um agente de IA, agrupado em equipes ao redor de um coordenador"></canvas>
+<header>
+  <div>
+    <h1>Agentes de IA trabalhando em equipe</h1>
+    <p>Cada ponto de luz é um agente: um assistente de IA com uma tarefa bem definida. Toque nos pontos para ver o que cada um faz e por que eles rendem mais juntos.</p>
+  </div>
+  <button class="ghost" id="start" type="button">Comece por aqui</button>
+</header>
+
+<aside id="card" aria-live="polite">
+  <h2 id="cName"></h2>
+  <p class="role" id="cRole"></p>
+  <p id="cText"></p>
+  <p class="why" id="cWhy"></p>
+  <div class="st" id="cSt"></div>
+  <button class="ghost" id="cClose" type="button">Voltar à rede</button>
+</aside>
+
+<footer>
+  <div id="say" aria-live="polite">Toque no ponto do centro para começar pelo coordenador.</div>
+  <form id="cmd" autocomplete="off">
+    <button id="mic" type="button" aria-label="Falar um comando"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <input id="q" placeholder="Ex.: coordenador, verificador, testador, o que é um agente" aria-label="Digite o nome de uma equipe ou agente">
+    <button type="submit">Ver</button>
+  </form>
+  <div id="hint">Digite o nome de uma equipe ou de um agente · "o que é um agente" · "por que em equipe" · "ativar a rede" · "visão geral". Os pulsos de luz representam os agentes passando trabalho uns para os outros.</div>
+</footer>
+
+<script>
+{
+// ---------- dados: coordenador -> equipes -> agentes ----------
+// t = o que esse tipo de agente costuma fazer (explicação geral); w = por que trabalhar assim ajuda
+const PEDRO={id:'pedro',n:'Coordenador',r:'O agente que organiza os outros',c:'#5ef2d6',k:['coordenador','coordena','pedro'],
+ t:'Um agente coordenador é o ponto de contato: recebe o pedido da pessoa, divide em partes, entrega cada parte ao agente certo e junta as respostas num resultado só.',
+ w:'Sem coordenador, a pessoa teria que falar com cada assistente separadamente. Com ele, basta explicar uma vez.'};
+const TEAMS=[
+ {id:'ensino',n:'Equipe de ensino',r:'Agentes que apoiam aulas',c:'#7aa8ff',k:['ensino','equipe de ensino','aula','aulas'],
+  t:'Uma equipe de ensino reúne agentes que ajudam a preparar atividades, conferir se estão corretas e apoiar a correção.',
+  w:'Quem cria uma questão não deve ser quem a confere. Separar os papéis faz um agente pegar o erro do outro.',kids:[
+  {id:'criador',n:'Criador',k:['criador','criacao','criar'],t:'Um agente criador produz material novo a partir de instruções, como exercícios, exemplos e textos de apoio.'},
+  {id:'verificador',n:'Verificador',k:['verificador','verificar'],t:'Um agente verificador refaz ou confere o trabalho de outro agente de forma independente e aponta erros antes que o resultado siga adiante.'},
+  {id:'corretor',n:'Corretor',k:['corretor','correcao','corrigir'],t:'Um agente corretor compara um trabalho com critérios definidos antes e sugere uma avaliação com justificativa. A decisão final fica com uma pessoa.'},
+  {id:'avaliador',n:'Avaliador',k:['avaliador','avaliar'],t:'Um agente avaliador olha um conjunto de resultados e resume padrões: o que foi bem, o que precisa de atenção.'},
+  {id:'turma',n:'Pessoas',tu:1,r:'Quem recebe o trabalho',k:['pessoas','turma','estudantes','alunos','humano'],t:'Este ponto não é um agente: representa as pessoas para quem a equipe trabalha. Agentes apoiam, mas quem revisa e decide são pessoas.'}]},
+ {id:'artigos',n:'Equipe de pesquisa',r:'Agentes que apoiam um trabalho científico',c:'#c38bff',k:['artigo','artigos','pesquisa','equipe de pesquisa','cientifico'],
+  t:'Uma equipe de pesquisa divide as etapas de um trabalho científico entre agentes especialistas, da pergunta inicial ao texto final.',
+  w:'Um trabalho longo exige habilidades muito diferentes. Com especialistas, cada etapa recebe atenção própria, e um agente de ética confere o conjunto.',kids:[
+  {id:'senior',n:'Pesquisador sênior',k:['pesquisador','senior'],t:'Ajuda a definir a pergunta de pesquisa e o caminho para respondê-la.'},
+  {id:'literatura',n:'Revisão de literatura',k:['literatura','revisao de literatura'],t:'Procura o que já foi publicado sobre um tema e resume o que se sabe.'},
+  {id:'engenheiro',n:'Engenheiro de experimentos',k:['engenheiro','experimento','programador'],t:'Escreve o código de testes e experimentos de um jeito que outra pessoa consiga repetir.'},
+  {id:'estatistico',n:'Estatístico',k:['estatistico','estatistica'],t:'Escolhe e confere a análise dos dados, para que as conclusões tenham base.'},
+  {id:'designer',n:'Designer de figuras',k:['designer','figura','figuras','grafico'],t:'Transforma números e resultados em gráficos claros.'},
+  {id:'redator_en',n:'Redator',k:['redator de texto','escritor','texto'],t:'Escreve o texto final com linguagem clara, a partir do que os outros produziram.'},
+  {id:'revisor',n:'Revisor crítico',k:['revisor','critico'],t:'Lê o texto como um leitor exigente e aponta os pontos fracos antes da entrega.'},
+  {id:'estrategista',n:'Estrategista de publicação',k:['estrategista','publicacao','submissao'],t:'Sugere onde e como publicar e prepara os documentos que acompanham o envio.'},
+  {id:'etica',n:'Guardião de ética',k:['etica','integridade','guardiao','plagio'],t:'Confere se as fontes citadas existem, se não há cópia indevida e se o uso de IA está declarado.'}]},
+ {id:'projetos',n:'Equipe de propostas',r:'Agentes que escrevem projetos',c:'#ffd166',k:['projetos','projeto','propostas','proposta','editais','edital'],
+  t:'Uma equipe de propostas ajuda a encontrar oportunidades de financiamento e a escrever um projeto que atenda às regras.',
+  w:'Os agentes preparam e revisam, mas nenhum envia nada sozinho. A decisão final fica com a pessoa: um princípio importante ao usar agentes.',kids:[
+  {id:'editais',n:'Buscador',k:['buscador','buscar','chamadas'],t:'Procura oportunidades abertas e confere, item por item, se os requisitos são atendidos.'},
+  {id:'planejador',n:'Planejador',k:['planejador','orcamento','cronograma'],t:'Monta orçamento, cronograma e divisão de tarefas dentro dos limites pedidos.'},
+  {id:'tecnico',n:'Técnico',k:['tecnico','viabilidade'],t:'Avalia se a ideia é viável: recursos, riscos e esforço.'},
+  {id:'redator',n:'Redator de propostas',k:['redator de propostas','redator'],t:'Escreve o documento no formato exato que foi pedido.'},
+  {id:'parecerista',n:'Parecerista',k:['parecerista'],t:'Lê a proposta como um avaliador leria e aponta o que melhorar.'}]},
+ {id:'orientacao',n:'Equipe de acompanhamento',r:'Agentes que organizam prazos e regras',c:'#ff9f6b',k:['acompanhamento','orientacao','prazos'],
+  t:'Uma equipe pequena que acompanha pessoas e compromissos: datas, etapas e regras a cumprir.',
+  w:'Mesmo dois agentes já ajudam: um cuida das datas, outro das regras, e nada importante cai no esquecimento.',kids:[
+  {id:'acompanhamento',n:'Agenda',k:['agenda','datas'],t:'Mantém um registro organizado de cada pessoa ou tarefa, com as datas importantes.'},
+  {id:'normas',n:'Normas',k:['normas','regras'],t:'Reúne as regras que valem para o trabalho e responde dúvidas consultando esse material.'}]},
+ {id:'dev',n:'Equipe de software',r:'Agentes que criam aplicativos',c:'#ff7a9a',k:['software','desenvolvimento','aplicativo','app','programacao'],
+  t:'Uma equipe de software usa agentes para escrever, revisar, testar e proteger um aplicativo antes de ele chegar às pessoas.',
+  w:'Quem escreve o código não é quem testa. Cada agente olha o mesmo trabalho de um ângulo diferente.',kids:[
+  {id:'desenvolvedor',n:'Desenvolvedor',k:['desenvolvedor'],t:'Escreve o código a partir de uma descrição do que o programa deve fazer.'},
+  {id:'revcod',n:'Revisor de código',k:['revisor de codigo'],t:'Lê o código procurando erros e trechos confusos.'},
+  {id:'testador',n:'Testador',k:['testador','teste','testes'],t:'Experimenta o programa em muitas situações, inclusive as difíceis, para achar falhas.'},
+  {id:'seguranca',n:'Segurança de dados',k:['seguranca','dados','privacidade'],t:'Confere se as informações das pessoas estão protegidas.'}]},
+ {id:'processos',n:'Especialista',r:'Um agente que trabalha sozinho',c:'#9be36b',k:['especialista','regulamentos','documentos','sozinho'],
+  t:'Um agente especialista domina um assunto só, como ler documentos longos e explicar em linguagem simples o que eles dizem.',
+  w:'Nem toda tarefa precisa de uma equipe. Quando o trabalho é bem delimitado, um especialista basta, e o coordenador sabe quando chamá-lo.',kids:[]}
+];
+const N=[{...PEDRO,lv:0}],E=[];
+const byId={pedro:N[0]};
+TEAMS.forEach(T=>{const h={...T,lv:1};delete h.kids;N.push(h);byId[h.id]=h;h.kids=[];
+  T.kids.forEach(k=>{const c={...k,lv:2,hub:h,c:k.tu?'#e8eef7':T.c,r:k.r||T.n};N.push(c);byId[c.id]=c;h.kids.push(c)})});
+const link=(a,b,w)=>E.push({a:byId[a],b:byId[b],w});
+TEAMS.forEach(T=>{link('pedro',T.id,1);T.kids.forEach(k=>link(T.id,k.id,.7))});
+[['criador','verificador'],['verificador','corretor'],['corretor','avaliador'],['turma','corretor'],['turma','avaliador'],
+ ['literatura','senior'],['senior','engenheiro'],['engenheiro','estatistico'],['estatistico','designer'],['designer','redator_en'],['redator_en','revisor'],['revisor','estrategista'],['etica','redator_en'],['etica','revisor'],
+ ['editais','planejador'],['planejador','tecnico'],['tecnico','redator'],['redator','parecerista'],
+ ['acompanhamento','normas'],['desenvolvedor','revcod'],['revcod','testador'],['testador','seguranca'],
+ ['senior','tecnico'],['redator','redator_en'],['normas','processos']].forEach(([a,b])=>link(a,b,.35));
+const TOTAL=N.filter(n=>!n.tu).length;
+
+// ---------- desenho ----------
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const headEl=document.querySelector('header'),footEl=document.querySelector('footer'),cardEl=document.getElementById('card'),sayEl=document.getElementById('say');
+let W=0,H=0,dpr=1,sel=null,hover=null,boost=0,zoomHub=null,ar=1;
+const cam={s:1,x:0,y:0},goal={s:1,x:0,y:0};
+const dust=[],pulses=[];
+const minR=n=>n.lv===0?14:n.lv===1?9:6;
+
+function freeBox(){
+  const t=headEl.getBoundingClientRect().bottom+6;
+  let b=sayEl.getBoundingClientRect().top-6,l=8,r=W-8;
+  if(cardEl.classList.contains('on')){const c=cardEl.getBoundingClientRect();if(W>=760)r=c.left-12;else b=Math.min(b,c.top-6)}
+  return{x:l,y:t,w:Math.max(80,r-l),h:Math.max(80,b-t)};
+}
+function layout(){
+  dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  cv.width=W*dpr;cv.height=H*dpr;
+  document.documentElement.style.setProperty('--fh',footEl.offsetHeight+'px');
+  const bx=freeBox();ar=Math.min(1.9,Math.max(.6,bx.w/bx.h));
+  const rx=300*Math.sqrt(ar),ry=300/Math.sqrt(ar),kr=115;
+  byId.pedro.bx=0;byId.pedro.by=0;byId.pedro.R=26;
+  TEAMS.forEach((T,i)=>{const h=byId[T.id],g=-Math.PI/2+i*2*Math.PI/TEAMS.length;
+    h.bx=Math.cos(g)*rx;h.by=Math.sin(g)*ry;h.R=17;h.g=g;
+    const n=h.kids.length,spread=Math.min(3.4,.5*n);
+    h.kids.forEach((c,j)=>{const a=g+(n>1?(j/(n-1)-.5)*spread:0),r=kr*(1+(j%2)*.55);c.ang=a;
+      c.bx=h.bx+Math.cos(a)*r;c.by=h.by+Math.sin(a)*r;c.R=c.tu?9:8})});
+  dust.length=0;
+  const cnt=Math.min(160,Math.round(W*H/10000));
+  for(let i=0;i<cnt;i++)dust.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.15,vy:(Math.random()-.5)*.15,r:Math.random()*1.3+.4});
+  N.forEach(n=>{if(!n.den)n.den=Array.from({length:n.lv===2?4:7},()=>({a:Math.random()*Math.PI*2,k:1.8+Math.random()*1.8,b:(Math.random()-.5)*1.2,ph:Math.random()*6}))});
+  aim(true);
+}
+function aim(jump){
+  const bx=freeBox(),pts=zoomHub?[zoomHub,...zoomHub.kids]:N;
+  const xs=pts.map(p=>p.bx),ys=pts.map(p=>p.by);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const px=zoomHub?(W<520?70:180):(W<520?40:100),py=zoomHub?36:40;
+  let s=Math.min((bx.w-2*px)/Math.max(1,x1-x0),(bx.h-2*py)/Math.max(1,y1-y0));
+  s=Math.max(.15,Math.min(zoomHub?2.4:1.6,s));
+  goal.s=s;goal.x=bx.x+bx.w/2-(x0+x1)/2*s;goal.y=bx.y+bx.h/2-(y0+y1)/2*s;
+  if(jump||still){cam.s=goal.s;cam.x=goal.x;cam.y=goal.y}
+}
+let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(layout,60)});
+const footObs=new ResizeObserver(()=>{document.documentElement.style.setProperty('--fh',footEl.offsetHeight+'px')});footObs.observe(footEl);
+layout();
+
+function pos(n,t){const f=still?0:1;n.x=n.bx+Math.sin(t*.0004+n.bx)*5*f;n.y=n.by+Math.cos(t*.0005+n.by)*5*f}
+function fire(e,rev){pulses.push({e,p:0,rev,v:.006+Math.random()*.009})}
+function burst(n){E.forEach(e=>{if(e.a===n)fire(e,false);if(e.b===n)fire(e,true)})}
+function hexA(h,a){const v=parseInt(h.slice(1),16);return`rgba(${v>>16},${v>>8&255},${v&255},${a})`}
+function near(n){return !sel||sel===n||E.some(e=>(e.a===sel&&e.b===n)||(e.b===sel&&e.a===n))||(sel.lv===1&&n.hub===sel)||(sel.hub&&(n===sel.hub||n.hub===sel.hub))}
+const rad=n=>Math.max(n.R,minR(n)/cam.s);
+
+function draw(t){
+  const k=still?1:.08;cam.s+=(goal.s-cam.s)*k;cam.x+=(goal.x-cam.x)*k;cam.y+=(goal.y-cam.y)*k;
+  cx.setTransform(dpr,0,0,dpr,0,0);
+  const g=cx.createRadialGradient(W*.45,H*.5,0,W*.45,H*.5,Math.max(W,H)*.75);
+  g.addColorStop(0,'#0c1626');g.addColorStop(1,'#05070c');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  for(const d of dust){if(!still){d.x+=d.vx;d.y+=d.vy;if(d.x<0||d.x>W)d.vx*=-1;if(d.y<0||d.y>H)d.vy*=-1}}
+  cx.lineWidth=.5;
+  for(let i=0;i<dust.length;i++){const a=dust[i];for(let j=i+1;j<dust.length;j++){const b=dust[j],dx=a.x-b.x,dy=a.y-b.y,q=dx*dx+dy*dy;if(q<6400){cx.strokeStyle=`rgba(94,242,214,${.08*(1-q/6400)})`;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}}}
+  cx.fillStyle='rgba(180,210,230,.4)';for(const d of dust){cx.beginPath();cx.arc(d.x,d.y,d.r,0,7);cx.fill()}
+  cx.setTransform(dpr*cam.s,0,0,dpr*cam.s,dpr*cam.x,dpr*cam.y);
+  const px=1/cam.s;
+  N.forEach(n=>pos(n,t));
+  for(const e of E){
+    const on=sel&&(e.a===sel||e.b===sel),vis=near(e.a)&&near(e.b);
+    const mx=(e.a.x+e.b.x)/2+(e.a.y-e.b.y)*.12,my=(e.a.y+e.b.y)/2+(e.b.x-e.a.x)*.12;e.mx=mx;e.my=my;
+    const al=sel?(on?.75:vis?.3:.05):.22*e.w+.08;
+    const gr=cx.createLinearGradient(e.a.x,e.a.y,e.b.x,e.b.y);gr.addColorStop(0,hexA(e.a.c,al));gr.addColorStop(1,hexA(e.b.c,al));
+    cx.strokeStyle=gr;cx.lineWidth=(on?1.8:1.1)*px;
+    cx.beginPath();cx.moveTo(e.a.x,e.a.y);cx.quadraticCurveTo(mx,my,e.b.x,e.b.y);cx.stroke();
+  }
+  if(Math.random()<(still?.02:.16+boost*.8)){const e=E[Math.random()*E.length|0];fire(e,Math.random()<.5)}
+  if(boost>0)boost=Math.max(0,boost-.004);
+  for(let i=pulses.length-1;i>=0;i--){
+    const p=pulses[i];p.p+=still?p.v*.4:p.v;
+    if(p.p>=1){(p.rev?p.e.a:p.e.b).flash=1;pulses.splice(i,1);continue}
+    const s=p.rev?1-p.p:p.p,e=p.e,u=1-s;
+    const x=u*u*e.a.x+2*u*s*e.mx+s*s*e.b.x,y=u*u*e.a.y+2*u*s*e.my+s*s*e.b.y;
+    const c=(p.rev?e.a:e.b).c,dim=sel&&!(near(e.a)&&near(e.b))?.2:1,r=8*px;
+    const rg=cx.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,hexA(c,.95*dim));rg.addColorStop(1,hexA(c,0));
+    cx.fillStyle=rg;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
+  }
+  for(const n of N){
+    const fl=n.flash||0;n.flash=Math.max(0,fl-.03);
+    const focus=near(n),a=focus?1:.22,R=rad(n)*(1+fl*.3+(hover===n?.25:0)+(sel===n?.3:0));
+    cx.strokeStyle=hexA(n.c,.4*a);cx.lineWidth=px;
+    for(const d of n.den){
+      const w=still?0:Math.sin(t*.001+d.ph)*.15,ang=d.a+w,l=R*d.k,ex=n.x+Math.cos(ang)*l,ey=n.y+Math.sin(ang)*l;
+      const kx=n.x+Math.cos(ang+d.b*.5)*l*.55,ky=n.y+Math.sin(ang+d.b*.5)*l*.55;
+      cx.beginPath();cx.moveTo(n.x,n.y);cx.quadraticCurveTo(kx,ky,ex,ey);cx.stroke();
+      cx.beginPath();cx.moveTo(kx*.5+ex*.5,ky*.5+ey*.5);cx.lineTo(ex+Math.cos(ang+d.b)*l*.3,ey+Math.sin(ang+d.b)*l*.3);cx.stroke();
+    }
+    const halo=cx.createRadialGradient(n.x,n.y,0,n.x,n.y,R*3.2);halo.addColorStop(0,hexA(n.c,(.35+fl*.4)*a));halo.addColorStop(1,hexA(n.c,0));
+    cx.fillStyle=halo;cx.beginPath();cx.arc(n.x,n.y,R*3.2,0,7);cx.fill();
+    const core=cx.createRadialGradient(n.x-R*.3,n.y-R*.3,0,n.x,n.y,R);
+    core.addColorStop(0,hexA('#ffffff',.95*a));core.addColorStop(.35,hexA(n.c,.95*a));core.addColorStop(1,hexA(n.c,.35*a));
+    cx.fillStyle=core;cx.beginPath();cx.arc(n.x,n.y,R,0,7);cx.fill();
+    if(n.tu){cx.strokeStyle=hexA(n.c,.6*a);cx.setLineDash([3*px,4*px]);cx.beginPath();cx.arc(n.x,n.y,R*1.8,0,7);cx.stroke();cx.setLineDash([])}
+    const showKid=n.lv<2||hover===n||sel===n||(zoomHub&&n.hub===zoomHub);
+    if(showKid){
+      const fs=(n.lv===0?17:n.lv===1?(W<520?13:15):13)*px;
+      cx.fillStyle=`rgba(232,238,247,${focus?.95:.35})`;cx.font=`${n.lv<2?700:500} ${fs}px "Space Grotesk",sans-serif`;
+      if(n.lv===2){let rt=Math.cos(n.ang)>=0;const tw=cx.measureText(n.n).width,gap=R*1.6+4*px,sx=n.x*cam.s+cam.x,gs=gap*cam.s,ws=tw*cam.s;
+        if(rt&&sx+gs+ws>W-6)rt=false;else if(!rt&&sx-gs-ws<6)rt=true;
+        cx.textAlign=rt?'left':'right';const lx=n.x+(rt?1:-1)*gap;cx.fillText(n.n,lx,n.y+fs*.35);
+        if(n.tu&&zoomHub){cx.fillStyle=`rgba(138,151,171,${focus?.9:.3})`;cx.font=`${13*px}px "Space Grotesk",sans-serif`;cx.fillText(n.r,lx,n.y+fs*1.5)}}
+      else{cx.textAlign='center';cx.fillText(n.n,n.x,n.y+R+fs*1.25)}
+    }
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+function world(x,y){return[(x-cam.x)/cam.s,(y-cam.y)/cam.s]}
+function hit(sx,sy,touch){const[x,y]=world(sx,sy);let best=null,bd=1e9;const tol=(touch?30:22)/cam.s;
+  for(const n of N){const d=Math.hypot(n.x-x,n.y-y)-(n.lv===2?6/cam.s:0);if(d<Math.max(rad(n)*2,tol)&&d<bd){bd=d;best=n}}return best}
+cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;hover=hit(e.clientX,e.clientY);cv.style.cursor=hover?'pointer':'default'});
+cv.addEventListener('pointerup',e=>{const n=hit(e.clientX,e.clientY,e.pointerType!=='mouse');n?focusOn(n):clear()});
+
+const card=document.getElementById('card'),say=document.getElementById('say');
+// mostra no cartão: o que faz, por que ajuda (equipes) e com quem conversa (agentes)
+function partners(n){const s=new Set();E.forEach(e=>{if(e.w<.5){if(e.a===n)s.add(e.b.n);if(e.b===n)s.add(e.a.n)}});return[...s]}
+function focusOn(n){
+  sel=n;burst(n);
+  zoomHub=n.lv===1?n:n.lv===2?n.hub:null;
+  card.style.setProperty('--c',n.c);
+  document.getElementById('cName').textContent=n.n;
+  document.getElementById('cRole').textContent=n.lv===1?n.r+' · '+(n.kids.length?n.kids.filter(k=>!k.tu).length+' agentes':'agente único'):n.lv===0?n.r+' · '+TOTAL+' agentes em '+TEAMS.length+' equipes':n.r;
+  document.getElementById('cText').textContent=n.t;
+  const why=document.getElementById('cWhy');why.textContent='';
+  if(n.w){const b=document.createElement('b');b.textContent=n.lv===0?'Por que ter um coordenador':'Por que trabalhar em equipe';why.append(b,n.w);why.hidden=false}else why.hidden=true;
+  const st=document.getElementById('cSt');st.textContent='';
+  const ps=n.lv===2?partners(n):[];
+  if(ps.length){const i=document.createElement('i'),sp=document.createElement('span');sp.textContent='Passa trabalho para: '+ps.join(', ')+'.';st.append(i,sp)}
+  card.classList.add('on');aim();
+}
+function clear(){sel=null;zoomHub=null;card.classList.remove('on');aim()}
+document.getElementById('cClose').addEventListener('click',clear);
+
+// ---------- comandos ----------
+let tts=null;
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function reply(txt,speak){say.textContent='';const b=document.createElement('b');b.textContent=txt;say.append(b);
+  if(speak&&tts)tts.speak(txt,{language:'pt-BR'}).catch(()=>{});}
+const ORDERED=[...N.filter(n=>n.lv===2),...N.filter(n=>n.lv===1),byId.pedro].sort((a,b)=>Math.max(...b.k.map(x=>x.length))-Math.max(...a.k.map(x=>x.length)));
+const AGENTE='Um agente de IA é um assistente com uma tarefa bem definida: recebe um pedido, usa as ferramentas que tem e entrega um resultado. Aqui, cada ponto de luz é um agente.';
+const EQUIPE='Em equipe, cada agente faz uma coisa só e faz bem. Um confere o trabalho do outro, e o coordenador junta tudo. As decisões importantes continuam com a pessoa.';
+function run(raw){
+  const q=norm(raw);if(!q)return;
+  if(/o que e (um )?agente|que e agente|agente de ia/.test(q)){focusOn(byId.pedro);reply(AGENTE,true);return}
+  if(/por que|porque|equipe ajuda|em equipe/.test(q)){focusOn(byId.pedro);reply(EQUIPE,true);return}
+  if(/comecar|comece|inicio|como funciona|ajuda/.test(q)){focusOn(byId.pedro);reply('Comece pelo coordenador. Depois toque em uma equipe para ver os agentes dela.',true);return}
+  if(/ativar|acordar|rede inteira|todos os agentes/.test(q)){boost=1;N.forEach(burst);clear();reply('Rede ativada: '+TOTAL+' agentes trocando sinais.',true);return}
+  if(/voltar|limpar|fechar|visao geral|mostrar tudo/.test(q)){clear();reply('De volta à rede inteira.',false);return}
+  for(const n of ORDERED){if(n.k.some(k=>q.includes(k))){focusOn(n);reply(n.n+(n.lv===1?': '+(n.kids.length?n.kids.filter(k=>!k.tu).length+' agentes.':'um agente especialista.'):'.'),true);return}}
+  reply('Não encontrei "'+raw+'". Tente: coordenador, verificador, testador, o que é um agente ou por que em equipe.',false);
+}
+document.getElementById('cmd').addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('q');run(i.value);i.value=''});
+document.getElementById('start').addEventListener('click',()=>run('como funciona'));
+addEventListener('keydown',e=>{if(e.key==='Escape')run('voltar')});
+
+// ---------- voz (quando o visitante permitir) ----------
+const mic=document.getElementById('mic');let dict=null,live=false,heard='';
+if(window.claude&&claude.use){
+  claude.use('dictation').then(d=>{if(!d)return;dict=d;mic.classList.add('show');
+    d.onPartial(({text})=>{say.textContent='Ouvindo: '+text});
+    d.onFinal(({text})=>{heard+=' '+text});
+    d.onState(({state})=>{live=state==='listening';mic.classList.toggle('live',live);
+      if(!live&&heard.trim()){const h=heard.trim();heard='';run(h)}});
+  }).catch(()=>{});
+  claude.use('tts').then(t=>{tts=t}).catch(()=>{});
+}
+mic.addEventListener('click',()=>{if(!dict)return;
+  if(live){dict.stop().catch(()=>{});return}
+  heard='';say.textContent='Ouvindo…';
+  dict.start().catch(err=>{say.textContent=err&&err.code==='not_granted'?'Microfone não autorizado. Use a caixa de texto.':'Não consegui abrir o microfone agora.'});
+});
+}
+</script>
+</body>
+</html>
